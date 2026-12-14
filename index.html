@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Portal · Accesos directos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-title">Mi Portal</p>
+          <p class="brand-sub">Accesos directos</p>
+        </div>
+      </div>
+      <span class="header-badge">2 destinos disponibles</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+        </svg>
+        Portal de proyectos
+      </div>
+      <h1 class="display">Elige a dónde quieres ir</h1>
+      <p class="lead">
+        Dos aplicaciones listas para abrir. Selecciona una tarjeta para entrar
+        directamente en su <code>index.html</code>.
+      </p>
+    </section>
+
+    <section class="grid" id="portal-grid">
+      <a class="card card--amber" href="./notas/index.html">
+        <span class="card-bar"></span>
+        <div class="card-top">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z" />
+              <path d="M15 3v6h6" />
+              <path d="M8 13h8M8 17h5" />
+            </svg>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Notas</h2>
+        <p class="card-desc">
+          Tu bloc de notas rápido y sencillo. Abre la carpeta de notas y entra
+          en su index.html.
+        </p>
+        <div class="tags">
+          <span class="tag">Bloc</span>
+          <span class="tag">Rápido</span>
+          <span class="tag">Local</span>
+        </div>
+        <div class="card-foot">
+          <span class="card-cta">Abrir Notas</span>
+          <span class="card-path">./notas/index.html</span>
+        </div>
+      </a>
+
+      <a class="card card--rose" href="./parchis/index.html">
+        <span class="card-bar"></span>
+        <div class="card-top">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Parchís</h2>
+        <p class="card-desc">
+          El clásico juego de mesa. Abre la carpeta parchís y entra en su
+          index.html para jugar.
+        </p>
+        <div class="tags">
+          <span class="tag">Juego</span>
+          <span class="tag">Tablero</span>
+          <span class="tag">Clásico</span>
+        </div>
+        <div class="card-foot">
+          <span class="card-cta">Abrir Parchís</span>
+          <span class="card-path">./parchis/index.html</span>
+        </div>
+      </a>
+    </section>
+
+    <p class="hint" id="hint">
+      Consejo: si las carpetas no están junto a este archivo, ajusta las rutas
+      de cada tarjeta.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Portal de acceso a proyectos locales.</p>
+      <p class="footer-mono">notas/index.html · parchis/index.html</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
