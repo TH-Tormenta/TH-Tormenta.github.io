@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Parchís</title>
+<meta name="claude:search" content="Juego de mesa Parchís (similar al Ludo) para jugar en el navegador, de 1 a 4 jugadores contra la CPU o entre amigos. Se tira el dado, se saca ficha con un 5, se capturan rivales y se llevan las cuatro fichas a la meta. Tablero en cruz con seguros y barreras.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e6ece4;--fg:#1d2a25;--card:#f7faf5;--line:#b9c6bb;--cell:#fff;--safe:#dfe8dc;--Y:#f0b90b;--B:#2b6cd4;--R:#d6342c;--G:#2a9d52;--btn:#1d2a25;--btnfg:#f7faf5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a17;--fg:#e4ece6;--card:#1c2723;--line:#3a4a43;--cell:#26332e;--safe:#32443c;--btn:#e4ece6;--btnfg:#121a17}}
+:root[data-theme="dark"]{--bg:#121a17;--fg:#e4ece6;--card:#1c2723;--line:#3a4a43;--cell:#26332e;--safe:#32443c;--btn:#e4ece6;--btnfg:#121a17}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS","Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 10px 24px;min-height:100vh}
+h1{margin:0;font-size:1.7rem;letter-spacing:.02em}
+#board{--bs:min(94vw,66vh,620px);position:relative;width:var(--bs);height:var(--bs);background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+#board>div{position:absolute}
+.c{width:calc(100%/19);height:calc(100%/19);border:1px solid var(--line);background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/40);color:var(--line)}
+.c.x{color:#fff;border-color:rgba(0,0,0,.25)}
+.base{border-radius:14%;border:2px solid var(--line)}
+.ctr{background:conic-gradient(from -45deg,var(--Y) 0 90deg,var(--B) 0 180deg,var(--R) 0 270deg,var(--G) 0);border:2px solid var(--line)}
+.p{position:absolute;width:calc(100%/19*.7);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);transition:left .12s linear,top .12s linear;border:2px solid rgba(0,0,0,.45);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 45%),var(--c);z-index:5}
+.p.can{cursor:pointer;z-index:9;outline:3px solid var(--fg);animation:pu .8s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(255,255,255,.85)}}
+@media(prefers-reduced-motion:reduce){.p.can{animation:none}.p{transition:none}}
+#panel{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+#die{font-size:3.6rem;line-height:1;min-width:1.3em;text-align:center}
+button,select{font:inherit}
+button{background:var(--btn);color:var(--btnfg);border:0;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+#msg{min-height:1.4em;font-weight:600;text-align:center;max-width:90vw}
+#chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:2px solid var(--c);border-radius:20px;padding:3px 12px;font-size:.85rem;background:var(--card)}
+.chip.on{background:var(--c);color:#fff;font-weight:700}
+details{max-width:min(94vw,620px);font-size:.9rem;line-height:1.5}
+summary{cursor:pointer;font-weight:700}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#ov>div{background:var(--card);border-radius:14px;padding:22px;width:min(92vw,360px);display:flex;flex-direction:column;gap:12px}
+#ov h2{margin:0}
+#err{color:var(--R);font-weight:700;min-height:1.2em}
+.row{display:flex;align-items:center;gap:10px}
+.row i{width:18px;height:18px;border-radius:50%;background:var(--c);display:inline-block}
+.row span{flex:1}
+select{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--cell);color:var(--fg)}
+</style>
+</head>
+<body>
+<a href="https://claude.ai/artifact/NZv3nyHvUE5724oo2LUbwM" target="_blank" rel="noopener" style="color:inherit;font-size:.9rem;font-weight:600">← Volver al portal</a>
+<h1>Parchís</h1>
+<div id="chips"></div>
+<div id="board"></div>
+<div id="panel"><div id="die" aria-live="polite">🎲</div><button id="rollBtn" disabled>Tirar el dado</button></div>
+<div id="msg"></div>
+<details><summary>Reglas</summary>
+<p>Juegan 2, 3 o 4 jugadores. Saca ficha de casa con un 5 y tira una vez por turno. Con un 6 vuelves a tirar; tres seises seguidos mandan a casa la última ficha movida. Cada ficha recorre el tablero en el sentido de las agujas del reloj y sube por su pasillo de color hasta la meta, donde necesita la tirada exacta.</p>
+<p>Si caes en una casilla sin marcar con una ficha rival, la comes y avanzas 20. Al meter una ficha en la meta avanzas 10. Las casillas con ★ son seguros: no se come en ellas. Dos fichas del mismo color juntas forman una barrera que nadie puede pasar; con un 6 estás obligado a abrirla. Si sacas un 5 y tienes fichas en casa, debes sacarlas.</p></details>
+<div id="ov"><div>
+<h2>Nueva partida</h2>
+<div id="setup"></div>
+<div id="err" role="alert"></div><button id="start">Empezar</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.floor(Math.random()*n);
+const NAMES=['Amarillo','Azul','Rojo','Verde'],VAR=['--Y','--B','--R','--G'],FACE=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const BR=[8,25,42,59],EX=BR.map(b=>b+5),SAFE=new Set(BR.flatMap(b=>[b,(b+5)%68,(b+12)%68]));
+const path=[],add=(c,r)=>path.push([c,r]);
+for(let r=7;r>=0;r--)add(8,r);add(9,0);for(let r=0;r<=7;r++)add(10,r);
+for(let c=11;c<=18;c++)add(c,8);add(18,9);for(let c=18;c>=11;c--)add(c,10);
+for(let r=11;r<=18;r++)add(10,r);add(9,18);for(let r=18;r>=11;r--)add(8,r);
+for(let c=7;c>=0;c--)add(c,10);add(0,9);for(let c=0;c<=7;c++)add(c,8);
+const LN=[0,1,2,3].map(k=>Array.from({length:7},(_,i)=>[[9,1+i],[17-i,9],[9,17-i],[1+i,9]][k]));
+const BO=[[12,1],[12,12],[1,12],[1,1]],GA=[[9.5,8.75],[10.25,9.5],[9.5,10.25],[8.75,9.5]],TG=[[1,0],[0,1],[1,0],[0,1]];
+const pct=v=>v*100/19+'%',col=c=>'var('+VAR[c]+')',tint=c=>'color-mix(in srgb,'+col(c)+' 55%,var(--cell))';
+const B=$('#board');
+function box(cls,c,r,w,h,bg,txt){const e=document.createElement('div');e.className=cls;e.style.left=pct(c);e.style.top=pct(r);if(w){e.style.width=pct(w);e.style.height=pct(h)}if(bg)e.style.background=bg;if(txt)e.textContent=txt;B.append(e);return e}
+BO.forEach((o,c)=>box('base',o[0],o[1],6,6,tint(c)));
+box('ctr',8,8,3,3);
+path.forEach(([c,r],k)=>{const s=SAFE.has(k),ex=EX.indexOf(k);const e=box('c'+(ex>=0?' x':''),c,r,0,0,ex>=0?col(ex):s?'var(--safe)':'',s?'★':'');});
+LN.forEach((l,c)=>l.forEach(([x,y])=>box('c',x,y,0,0,tint(c))));
+const EL=[0,1,2,3].map(c=>[0,1,2,3].map(i=>{const e=document.createElement('div');e.className='p';e.style.setProperty('--c',col(c));e.onclick=()=>{if(S.phase=='move'&&S.turn==c&&S.human[c]&&S.opts.includes(i))go(c,i,S.d)};B.append(e);return e}));
+let S={pcs:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,phase:'over',opts:[],human:[1,0,0,0],act:[1,1,1,1],busy:false,six:0,tries:0,again:false,last:null,d:0};
+const say=t=>$('#msg').textContent=t;
+function pos(c,i){const p=S.pcs[c][i];
+ if(p<0){const o=BO[c];return[o[0]+(i%2?4.2:1.8),o[1]+(i>1?4.2:1.8),'b'+c+i]}
+ if(p<64){const k=(EX[c]+p)%68;return[path[k][0]+.5,path[k][1]+.5,'p'+k]}
+ if(p<71){const l=LN[c][p-64];return[l[0]+.5,l[1]+.5,'l'+c+(p-64)]}
+ const a=GA[c];return[a[0]+TG[c][0]*(i-1.5)*.3,a[1]+TG[c][1]*(i-1.5)*.3,'g'+c+i]}
+function render(){const it=[],g={};
+ for(let c=0;c<4;c++)for(let i=0;i<4;i++){const[x,y,k]=pos(c,i),o={c,i,x,y};it.push(o);(g[k]=g[k]||[]).push(o)}
+ for(const k in g){const a=g[k];if(a.length>1)a.forEach((o,j)=>o.x+=(j-(a.length-1)/2)*.3)}
+ it.forEach(o=>{const e=EL[o.c][o.i];e.style.left=pct(o.x);e.style.top=pct(o.y);e.style.display=S.act[o.c]?'':'none';
+  e.classList.toggle('can',S.phase=='move'&&!S.busy&&S.turn==o.c&&!!S.human[o.c]&&S.opts.includes(o.i))})}
+function upd(){const c=S.turn;$('#chips').innerHTML='';
+ NAMES.forEach((n,k)=>{if(!S.act[k])return;const e=document.createElement('span');e.className='chip'+(k==c&&S.phase!='over'?' on':'');e.style.setProperty('--c',col(k));
+  e.textContent=n+(S.human[k]?'':' (CPU)')+' · '+S.pcs[k].filter(p=>p==71).length+'/4';$('#chips').append(e)});
+ $('#rollBtn').disabled=!(S.human[c]&&S.phase=='roll'&&!S.busy);render()}
+const at=k=>{const r=[];for(let c=0;c<4;c++)S.pcs[c].forEach((p,i)=>{if(p>=0&&p<64&&(EX[c]+p)%68==k)r.push([c,i])});return r};
+const bar=k=>{const a=at(k);return a.length==2&&a[0][0]==a[1][0]};
+function moves(c,d){const m=moves0(c,d),P=S.pcs[c];if(d==6){const ob=m.filter(i=>P[i]>=0&&P[i]<64&&P.some((q,j)=>j!=i&&q==P[i]));if(ob.length)return ob}return m}
+function moves0(c,d){const P=S.pcs[c],r=[],ex=d==5&&P.includes(-1)&&!bar(EX[c]);
+ P.forEach((p,i)=>{
+  if(p<0){if(ex)r.push(i);return}
+  if(ex)return;
+  const t=p+d;if(t>71)return;
+  for(let q=p+1;q<=Math.min(t,63);q++)if(bar((EX[c]+q)%68))return;
+  if(t<64&&at((EX[c]+t)%68).length>=2)return;
+  r.push(i)});
+ return r}
+function pick(c,d,o){let best=-1e9,bi=o[0];
+ for(const i of o){const p=S.pcs[c][i],t=p+d;let s=Math.random()*5;
+  if(p<0)s+=60;else{s+=t;if(t==71)s+=120;
+   if(t<64){const k=(EX[c]+t)%68;if(!SAFE.has(k)&&at(k).some(x=>x[0]!=c))s+=90;if(SAFE.has(k))s+=25}
+   if(p<64&&SAFE.has((EX[c]+p)%68))s-=8}
+  if(s>best){best=s;bi=i}}
+ return bi}
+function nextAct(){render();const c=S.turn;if(S.busy)return;
+ if(S.phase=='roll'&&!S.human[c])setTimeout(roll,800);
+ else if(S.phase=='move'){const o=S.opts,d=S.d;
+  if(!S.human[c])setTimeout(()=>go(c,pick(c,d,o),d),700);
+  else if(o.length==1)setTimeout(()=>go(c,o[0],d),600)}}
+function after(){S.busy=false;S.opts=[];S.phase='roll';S.tries=0;
+ if(!S.again){do{S.turn=(S.turn+1)%4}while(!S.act[S.turn]);S.six=0;S.last=null}
+ say('Turno de '+NAMES[S.turn]+(S.again?' (vuelve a tirar)':''));$('#die').textContent='🎲';upd();nextAct()}
+async function roll(){const c=S.turn;if(S.busy||S.phase!='roll')return;S.busy=true;upd();
+ for(let n=0;n<8;n++){$('#die').textContent=FACE[rnd(6)];await sleep(70)}
+ const d=1+rnd(6);S.d=d;$('#die').textContent=FACE[d-1];
+ if(d==6){if(++S.six==3){const l=S.last;if(l!=null&&S.pcs[c][l]>=0&&S.pcs[c][l]<64)S.pcs[c][l]=-1;
+   S.again=false;say(NAMES[c]+' saca tres seises: pierde la última ficha movida');render();await sleep(1500);return after()}
+  S.again=true}else S.again=false;
+ const mv=moves(c,d);
+ if(!mv.length){say(NAMES[c]+' saca un '+d+' y no puede mover');
+  
+  await sleep(1100);return after()}
+ say(NAMES[c]+' saca un '+d+(S.human[c]&&mv.length>1?': elige ficha':''));
+ S.phase='move';S.opts=mv;S.busy=false;upd();nextAct()}
+async function go(c,i,d){if(S.busy||S.phase!='move')return;
+ S.busy=true;S.opts=[];upd();const P=S.pcs[c];let cap=false,goal=false;
+ const eat=k=>at(k).forEach(([a,b])=>{if(a!=c){S.pcs[a][b]=-1;cap=true}});
+ if(P[i]<0){P[i]=0;eat(EX[c])}
+ else{const t=P[i]+d;while(P[i]<t){P[i]++;render();await sleep(d>10?70:130)}
+  if(P[i]<64){const k=(EX[c]+P[i])%68;if(!SAFE.has(k))eat(k)}else if(P[i]==71)goal=true}
+ S.last=P[i]<64?i:null;upd();
+ if(P.every(p=>p==71)){S.phase='over';S.busy=false;upd();say('¡Gana el '+NAMES[c].toLowerCase()+'!');
+  $('#ov h2').textContent='¡Ganó '+NAMES[c]+'!';$('#start').textContent='Nueva partida';$('#ov').style.display='flex';return}
+ const b=cap?20:goal?10:0;
+ if(b){const o=moves(c,b);if(o.length){S.d=b;S.opts=o;S.phase='move';S.busy=false;
+  $('#die').textContent='+'+b;say(cap?'¡Captura! Avanza 20 casillas':'¡Ficha en meta! Avanza 10 casillas');upd();nextAct();return}}
+ after()}
+$('#rollBtn').onclick=()=>{if(S.human[S.turn])roll()};
+$('#setup').innerHTML=NAMES.map((n,c)=>'<div class="row"><i style="--c:'+col(c)+'"></i><span>'+n+'</span><select id="s'+c+'"><option value="1">Humano</option><option value="0"'+(c==2?' selected':'')+'>CPU</option><option value="-1"'+(c%2?' selected':'')+'>No juega</option></select></div>').join('');
+$('#start').onclick=()=>{const V=[0,1,2,3].map(c=>+$('#s'+c).value);if(V.filter(v=>v>=0).length<2){$('#err').textContent='Elige al menos 2 jugadores';return}$('#err').textContent='';
+ S={pcs:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:V.findIndex(v=>v>=0),phase:'roll',opts:[],human:V.map(v=>v==1),act:V.map(v=>v>=0),busy:false,six:0,tries:0,again:false,last:null,d:0};
+ $('#ov').style.display='none';say('Turno de '+NAMES[S.turn]);$('#die').textContent='🎲';upd();nextAct()};
+render();upd();
+</script>
+</body>
+</html>

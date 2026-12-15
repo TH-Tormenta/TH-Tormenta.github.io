@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Notas Diarias</title>
+  <meta name="claude:search" content="Aplicación de notas diarias para escribir, editar, fijar, buscar y organizar notas por categorías: personal, estudio, trabajo e ideas. Cuaderno personal en el navegador." />
+  <style>
+:root {
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-300: #fcd34d;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --amber-700: #b45309;
+  --amber-900: #78350f;
+  --amber-950: #451a03;
+  --rose-100: #ffe4e6;
+  --rose-200: #fecdd3;
+  --rose-500: #f43f5e;
+  --rose-600: #e11d48;
+  --rose-700: #be123c;
+  --rose-900: #881337;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-700: #0f766e;
+  --indigo-100: #e0e7ff;
+  --indigo-200: #c7d2fe;
+  --indigo-700: #4338ca;
+  --radius: 16px;
+  --shadow-sm: 0 1px 3px rgba(120, 53, 15, 0.08);
+  --shadow-md: 0 6px 18px rgba(120, 53, 15, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--amber-950);
+  background: linear-gradient(180deg, var(--amber-50) 0%, #fff7ed 45%, #fff1f2 100%);
+  min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  border-bottom: 1px solid rgba(253, 230, 138, 0.7);
+  background: linear-gradient(90deg, var(--amber-100), #ffedd5, var(--rose-100));
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--amber-500), var(--rose-500));
+  box-shadow: var(--shadow-md);
+}
+
+.brand-icon svg {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+}
+
+.brand h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--amber-950);
+}
+
+.brand p {
+  font-size: 14px;
+  color: rgba(120, 53, 15, 0.8);
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat {
+  min-width: 84px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat span {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stat small {
+  font-size: 12px;
+}
+
+.stat-amber {
+  border: 1px solid var(--amber-200);
+}
+.stat-amber span { color: var(--amber-900); }
+.stat-amber small { color: var(--amber-700); }
+
+.stat-rose {
+  border: 1px solid var(--rose-200);
+}
+.stat-rose span { color: var(--rose-900); }
+.stat-rose small { color: var(--rose-700); }
+
+/* ---------- Layout ---------- */
+.layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--amber-200);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.form-panel .card {
+  position: sticky;
+  top: 24px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  color: var(--amber-950);
+  margin-bottom: 20px;
+}
+
+.card-title .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--amber-500);
+}
+
+/* ---------- Fields ---------- */
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--amber-900);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--amber-950);
+  background: #fff;
+  border: 1px solid var(--amber-200);
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--amber-500);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-primary {
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(90deg, var(--amber-500), var(--rose-500));
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, var(--amber-600), var(--rose-600));
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--amber-700);
+}
+
+.btn-ghost:hover {
+  background: var(--amber-100);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--rose-600);
+}
+
+.btn-danger:hover {
+  background: var(--rose-100);
+}
+
+.btn-save {
+  background: var(--amber-500);
+  color: #fff;
+}
+
+.btn-save:hover {
+  background: var(--amber-600);
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 600px) {
+  .toolbar {
+    flex-direction: row;
+  }
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--amber-500);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  padding-left: 36px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+#filterSelect {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 600px) {
+  #filterSelect {
+    width: 180px;
+  }
+}
+
+/* ---------- Notes grid ---------- */
+.notes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .notes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--amber-200);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.note-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.note-card.pinned {
+  border-color: var(--amber-300);
+  box-shadow: 0 0 0 1px var(--amber-300), var(--shadow-sm);
+}
+
+.note-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.note-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--amber-950);
+  word-break: break-word;
+}
+
+.pin-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  color: var(--amber-500);
+  transition: background 0.15s;
+}
+
+.pin-btn:hover {
+  background: var(--amber-100);
+}
+
+.pin-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pin-btn.active svg {
+  fill: var(--amber-500);
+}
+
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.badge-Personal { background: var(--rose-100); color: var(--rose-700); border-color: var(--rose-200); }
+.badge-Estudio { background: var(--amber-100); color: var(--amber-700); border-color: var(--amber-200); }
+.badge-Trabajo { background: var(--teal-100); color: var(--teal-700); border-color: var(--teal-200); }
+.badge-Ideas { background: var(--indigo-100); color: var(--indigo-700); border-color: var(--indigo-200); }
+
+.note-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: rgba(120, 53, 15, 0.7);
+}
+
+.note-date svg {
+  width: 12px;
+  height: 12px;
+}
+
+.note-body {
+  flex: 1;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(120, 53, 15, 0.85);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--amber-100);
+}
+
+.note-actions .btn {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--amber-300);
+  border-radius: var(--radius);
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--amber-100);
+}
+
+.empty-icon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--amber-500);
+}
+
+.empty h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  color: var(--amber-900);
+}
+
+.empty p {
+  font-size: 14px;
+  color: rgba(120, 53, 15, 0.75);
+  max-width: 320px;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+  border-top: 1px solid rgba(253, 230, 138, 0.7);
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(120, 53, 15, 0.7);
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        </div>
+        <div>
+          <h1>Notas Diarias</h1>
+          <p>Tu cuaderno personal para el día a día</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat stat-amber">
+          <span id="statTotal">0</span>
+          <small>Notas</small>
+        </div>
+        <div class="stat stat-rose">
+          <span id="statPinned">0</span>
+          <small>Fijadas</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <div class="card">
+        <h2 class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18" />
+          </svg>
+          Nueva nota
+        </h2>
+
+        <div class="field">
+          <label for="noteTitle">Título</label>
+          <input id="noteTitle" type="text" placeholder="¿Qué quieres recordar?" />
+        </div>
+
+        <div class="field">
+          <label for="noteBody">Contenido</label>
+          <textarea id="noteBody" rows="5" placeholder="Escribe aquí los detalles..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="noteCategory">Categoría</label>
+          <select id="noteCategory">
+            <option value="Personal">Personal</option>
+            <option value="Estudio">Estudio</option>
+            <option value="Trabajo">Trabajo</option>
+            <option value="Ideas">Ideas</option>
+          </select>
+        </div>
+
+        <button id="addBtn" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Añadir nota
+        </button>
+      </div>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Buscar en tus notas..." />
+        </div>
+        <select id="filterSelect">
+          <option value="Todas">Todas</option>
+          <option value="Personal">Personal</option>
+          <option value="Estudio">Estudio</option>
+          <option value="Trabajo">Trabajo</option>
+          <option value="Ideas">Ideas</option>
+        </select>
+      </div>
+
+      <div id="notesGrid" class="notes-grid"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Hecho con cariño para el profesor de informática · Tus notas se guardan en este navegador
+  <br /><a href="https://claude.ai/artifact/NZv3nyHvUE5724oo2LUbwM" target="_blank" rel="noopener" style="color:#b45309;font-weight:600">← Volver al portal</a>
+  </footer>
+
+  <script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "notas-diarias-v1";
+
+  var seedNotes = [
+    {
+      id: "seed-1",
+      title: "Bienvenido a tus Notas Diarias",
+      body:
+        "Escribe aquí todo lo que necesites recordar. Puedes fijar las notas importantes, buscarlas y organizarlas por categoría.",
+      category: "Ideas",
+      pinned: true,
+      createdAt: Date.now()
+    },
+    {
+      id: "seed-2",
+      title: "Tarea de informática",
+      body:
+        "Entregar el proyecto final al profesor. Revisar que el código esté comentado y funcione correctamente.",
+      category: "Estudio",
+      pinned: false,
+      createdAt: Date.now() - 86400000
+    }
+  ];
+
+  var notes = loadNotes();
+  var editingId = null;
+
+  var els = {
+    title: document.getElementById("noteTitle"),
+    body: document.getElementById("noteBody"),
+    category: document.getElementById("noteCategory"),
+    addBtn: document.getElementById("addBtn"),
+    search: document.getElementById("searchInput"),
+    filter: document.getElementById("filterSelect"),
+    grid: document.getElementById("notesGrid"),
+    statTotal: document.getElementById("statTotal"),
+    statPinned: document.getElementById("statPinned")
+  };
+
+  /* ---------- Persistence ---------- */
+  function loadNotes() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {
+      /* ignore */
+    }
+    return seedNotes.slice();
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function makeId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "n-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
+
+  /* ---------- Helpers ---------- */
+  function formatDate(ts) {
+    var d = new Date(ts);
+    var months = [
+      "ene", "feb", "mar", "abr", "may", "jun",
+      "jul", "ago", "sep", "oct", "nov", "dic"
+    ];
+    var day = String(d.getDate()).padStart(2, "0");
+    return day + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /* ---------- Actions ---------- */
+  function addNote() {
+    var title = els.title.value.trim();
+    var body = els.body.value.trim();
+    if (!title && !body) {
+      els.title.focus();
+      return;
+    }
+
+    notes.unshift({
+      id: makeId(),
+      title: title || "Sin título",
+      body: body,
+      category: els.category.value,
+      pinned: false,
+      createdAt: Date.now()
+    });
+
+    els.title.value = "";
+    els.body.value = "";
+    els.category.value = "Personal";
+    els.title.focus();
+
+    saveNotes();
+    render();
+  }
+
+  function deleteNote(id) {
+    notes = notes.filter(function (n) {
+      return n.id !== id;
+    });
+    if (editingId === id) editingId = null;
+    saveNotes();
+    render();
+  }
+
+  function togglePin(id) {
+    notes = notes.map(function (n) {
+      if (n.id === id) n.pinned = !n.pinned;
+      return n;
+    });
+    saveNotes();
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    render();
+  }
+
+  function saveEdit(id) {
+    var titleEl = document.getElementById("edit-title-" + id);
+    var bodyEl = document.getElementById("edit-body-" + id);
+    if (!titleEl || !bodyEl) return;
+
+    notes = notes.map(function (n) {
+      if (n.id === id) {
+        n.title = titleEl.value.trim() || "Sin título";
+        n.body = bodyEl.value.trim();
+      }
+      return n;
+    });
+
+    editingId = null;
+    saveNotes();
+    render();
+  }
+
+  /* ---------- Rendering ---------- */
+  function getVisibleNotes() {
+    var q = els.search.value.toLowerCase();
+    var filter = els.filter.value;
+
+    return notes
+      .filter(function (n) {
+        return filter === "Todas" || n.category === filter;
+      })
+      .filter(function (n) {
+        return (
+          n.title.toLowerCase().indexOf(q) !== -1 ||
+          n.body.toLowerCase().indexOf(q) !== -1
+        );
+      })
+      .sort(function (a, b) {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.createdAt - a.createdAt;
+      });
+  }
+
+  function pinIcon(pinned) {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 17v5" />' +
+      '<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />' +
+      "</svg>"
+    );
+  }
+
+  function calendarIcon() {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3" y="4" width="18" height="18" rx="2" />' +
+      '<path d="M16 2v4M8 2v4M3 10h18" />' +
+      "</svg>"
+    );
+  }
+
+  function renderNoteCard(note) {
+    var isEditing = editingId === note.id;
+
+    var head = isEditing
+      ? '<input id="edit-title-' + note.id + '" class="edit-input" type="text" value="' +
+        escapeHtml(note.title) + '" />'
+      : '<h3 class="note-title">' + escapeHtml(note.title) + "</h3>";
+
+    var body = isEditing
+      ? '<textarea id="edit-body-' + note.id + '" class="edit-textarea" rows="4">' +
+        escapeHtml(note.body) + "</textarea>"
+      : '<p class="note-body">' + escapeHtml(note.body || "Sin contenido") + "</p>";
+
+    var actions = isEditing
+      ? '<button class="btn btn-ghost" data-action="cancel">Cancelar</button>' +
+        '<button class="btn btn-save" data-action="save">Guardar</button>'
+      : '<button class="btn btn-ghost" data-action="edit">Editar</button>' +
+        '<button class="btn btn-danger" data-action="delete">Borrar</button>';
+
+    return (
+      '<article class="note-card' + (note.pinned ? " pinned" : "") + '" data-id="' + note.id + '">' +
+        '<div class="note-head">' +
+          head +
+          '<button class="pin-btn' + (note.pinned ? " active" : "") + '" data-action="pin" aria-label="Fijar nota">' +
+            pinIcon(note.pinned) +
+          "</button>" +
+        "</div>" +
+        '<div class="note-meta">' +
+          '<span class="badge badge-' + note.category + '">' + escapeHtml(note.category) + "</span>" +
+          '<span class="note-date">' + calendarIcon() + formatDate(note.createdAt) + "</span>" +
+        "</div>" +
+        body +
+        '<div class="note-actions">' + actions + "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderEmpty() {
+    var hasQuery = els.search.value.trim() !== "";
+    return (
+      '<div class="empty">' +
+        '<div class="empty-icon">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />' +
+          "</svg>" +
+        "</div>" +
+        "<h3>No hay notas aquí</h3>" +
+        "<p>" +
+          (hasQuery
+            ? "Ninguna nota coincide con tu búsqueda."
+            : "Crea tu primera nota usando el formulario.") +
+        "</p>" +
+      "</div>"
+    );
+  }
+
+  function render() {
+    var visible = getVisibleNotes();
+
+    els.grid.innerHTML = visible.length
+      ? visible.map(renderNoteCard).join("")
+      : renderEmpty();
+
+    els.statTotal.textContent = notes.length;
+    els.statPinned.textContent = notes.filter(function (n) {
+      return n.pinned;
+    }).length;
+  }
+
+  /* ---------- Events ---------- */
+  els.addBtn.addEventListener("click", addNote);
+
+  els.title.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      els.body.focus();
+    }
+  });
+
+  els.search.addEventListener("input", render);
+  els.filter.addEventListener("change", render);
+
+  els.grid.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-action]");
+    if (!btn) return;
+
+    var card = btn.closest(".note-card");
+    if (!card) return;
+
+    var id = card.getAttribute("data-id");
+    var action = btn.getAttribute("data-action");
+
+    if (action === "pin") togglePin(id);
+    else if (action === "delete") deleteNote(id);
+    else if (action === "edit") startEdit(id);
+    else if (action === "save") saveEdit(id);
+    else if (action === "cancel") cancelEdit();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

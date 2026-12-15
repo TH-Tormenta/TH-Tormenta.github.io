@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Portal</title>
+<meta name="claude:search" content="Portal de entrada con dos botones grandes: PARCHÍS, un juego de mesa para 2 a 4 jugadores, y NOTAS, una aplicación de notas diarias. Cada botón abre su página.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#fffbeb;--bg2:#fff7ed;--bg3:#fff1f2;--fg:#451a03;--muted:rgba(120,53,15,.7);--a1:#f59e0b;--a2:#d97706;--r1:#f43f5e;--r2:#e11d48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1f1608;--bg2:#1b1410;--bg3:#1f1013;--fg:#fde9c8;--muted:rgba(253,233,200,.7)}}
+:root[data-theme="dark"]{--bg1:#1f1608;--bg2:#1b1410;--bg3:#1f1013;--fg:#fde9c8;--muted:rgba(253,233,200,.7)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:linear-gradient(180deg,var(--bg1),var(--bg2) 45%,var(--bg3));min-height:100vh;display:grid;place-items:center;padding:24px}
+.portal{width:100%;max-width:760px;text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:32px;margin-bottom:32px}
+.buttons{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:600px){.buttons{grid-template-columns:1fr 1fr}}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:220px;border-radius:20px;color:#fff;text-decoration:none;font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:700;letter-spacing:1px;box-shadow:0 10px 24px rgba(120,53,15,.22);transition:transform .15s,box-shadow .15s}
+.big svg{width:64px;height:64px}
+.parchis{background:linear-gradient(135deg,var(--r1),var(--r2))}
+.notas{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.big:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(120,53,15,.3)}
+.big:focus-visible{outline:4px solid var(--fg);outline-offset:4px}
+.hint{margin-top:28px;font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.big{transition:none}.big:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="portal">
+<h1>Elige una opción</h1>
+<nav class="buttons">
+<a id="btnParchis" class="big parchis" href="./Parchis.html" target="_blank" rel="noopener">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>
+PARCHÍS</a>
+<a id="btnNotas" class="big notas" href="./Notas.html" target="_blank" rel="noopener">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+NOTAS</a>
+</nav>
+<p class="hint">Atajos: pulsa P para el Parchís o N para las Notas</p>
+</main>
+<script>
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key.toLowerCase();
+  if(k==="p")document.getElementById("btnParchis").click();
+  else if(k==="n")document.getElementById("btnNotas").click();
+});
+</script>
+</body>
+</html>
